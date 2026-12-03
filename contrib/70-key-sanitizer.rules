@@ -1,0 +1,12 @@
+# Narrow alternative to the broad 'input' group: only KEYBOARD event nodes become
+# readable, and only by members of group "keysanitizer" (mice, gamepads, touchpads,
+# and so on are NOT opened up).
+#
+#   sudo groupadd --system keysanitizer
+#   sudo usermod -aG keysanitizer "$USER"
+#   sudo install -m644 contrib/70-key-sanitizer.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=input --action=change
+#   (log out and back in so the new group applies)
+#
+# Must sort after 60-input-id.rules, which sets ID_INPUT_KEYBOARD.
+SUBSYSTEM=="input", KERNEL=="event[0-9]*", ENV{ID_INPUT_KEYBOARD}=="1", GROUP="keysanitizer", MODE="0640"

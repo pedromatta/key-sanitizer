@@ -1,0 +1,20 @@
+# Optional: always-on listener as a systemd *user* service (required for Flatpak Steam,
+# where the wrapper cannot reach /dev/input or the host xdotool).
+#   install -Dm644 contrib/key-sanitizer.service ~/.config/systemd/user/key-sanitizer.service
+#   systemctl --user enable --now key-sanitizer.service
+[Unit]
+Description=key-sanitizer (typing signal for desktop companion games)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+# Adjust the path and --window. --no-exit keeps it alive across game launches.
+ExecStart=%h/.local/bin/key-sanitizer --window Typing --no-exit
+# If DISPLAY is not imported into the user manager, uncomment (check: echo $DISPLAY):
+#Environment=DISPLAY=:0
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=graphical-session.target
